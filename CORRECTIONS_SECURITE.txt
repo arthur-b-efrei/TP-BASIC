@@ -1,0 +1,75 @@
+================================================================================
+CORRECTIONS DE SÉCURITÉ - RÉSUMÉ
+================================================================================
+
+1. XSS (Cross-Site Scripting)
+--------------------------------------------------------------------------------
+FICHIER: src/dashboard.php
+CORRECTION: Utiliser htmlspecialchars() pour échapper toutes les données utilisateur
+    echo htmlspecialchars($_GET['msg'], ENT_QUOTES, 'UTF-8');
+
+
+2. SESSIONS
+--------------------------------------------------------------------------------
+FICHIERS: src/utils.php, src/index.php, src/logout.php
+
+CORRECTIONS:
+- Configurer les cookies de session (httponly, samesite, secure)
+- Activer le mode strict pour empêcher la fixation
+- Régénérer l'ID de session après authentification (session_regenerate_id)
+- Supprimer le champ sessid vulnérable du formulaire
+- Nettoyer complètement la session lors de la déconnexion
+
+
+3. UPLOAD DE FICHIERS
+--------------------------------------------------------------------------------
+FICHIER: src/upload.php
+
+CORRECTIONS:
+- Limiter la taille (ex: 5 Mo max)
+- Vérifier les extensions autorisées (jpg, jpeg, png, gif, pdf)
+- Vérifier le type MIME avec finfo_file()
+- Générer des noms de fichiers sécurisés (aléatoires)
+
+
+4. CSRF (Cross-Site Request Forgery)
+--------------------------------------------------------------------------------
+FICHIERS: src/utils.php, src/index.php, src/upload.php
+
+CORRECTIONS:
+- Créer generate_csrf_token() et verify_csrf_token() dans utils.php
+- Ajouter un champ hidden csrf_token dans tous les formulaires
+- Vérifier le token CSRF avant chaque traitement POST
+
+
+5. MOTS DE PASSE
+--------------------------------------------------------------------------------
+FICHIER: src/utils.php
+
+CORRECTIONS:
+- Créer validate_password() avec critères:
+  * Minimum 8 caractères
+  * Au moins une majuscule, une minuscule, un chiffre, un caractère spécial
+- Utiliser des hashs statiques (pas de password_hash() à chaque chargement)
+- Mots de passe: alice -> Alice123!, bob -> Bob456@
+
+
+6. MESSAGES D'ERREURS GÉNÉRIQUES
+--------------------------------------------------------------------------------
+FICHIERS: Tous
+
+CORRECTIONS:
+- Créer get_generic_error() dans utils.php
+- Remplacer tous les messages détaillés par des messages génériques
+- Ne pas révéler d'informations techniques aux utilisateurs
+
+
+7. RÉSUMÉ DES MODIFICATIONS
+--------------------------------------------------------------------------------
+✓ src/utils.php: Sessions sécurisées, CSRF, validation mdp, messages génériques
+✓ src/index.php: CSRF, régénération session, messages génériques
+✓ src/dashboard.php: Protection XSS
+✓ src/upload.php: Vérifications taille/type/MIME, CSRF, noms sécurisés
+✓ src/logout.php: Nettoyage complet de la session
+
+================================================================================
